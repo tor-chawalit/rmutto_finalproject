@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isRestaurantOwner(restaurantId) {
+      return isSignedIn() && 
+             get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.ownerId == request.auth.uid;
+    }
+    
+    // ==================== USERS ====================
+    match /users/{userId} {
+      // อ่านได้ทุกคน (สำหรับแสดงชื่อในรีวิว ออเดอร์)
+      allow read: if true;
+      
+      // สร้างได้เฉพาะตัวเอง
+      allow create: if isOwner(userId);
+      
+      // แก้ไข/ลบได้เฉพาะตัวเอง
+      allow update, delete: if isOwner(userId);
+    }
+    
+    // ==================== RESTAURANTS ====================
+    match /restaurants/{restaurantId} {
+      // อ่านได้ทุกคน
+      allow read: if true;
+      
+      // สร้างได้เฉพาะ user ที่ login และเป็น owner
+      allow create: if isSignedIn() && 
+                       request.resource.data.ownerId == request.auth.uid;
+      
+      // แก้ไข/ลบได้เฉพาะ owner
+      allow update, delete: if isRestaurantOwner(restaurantId);
+      
+      // ==================== MENU ITEMS (Subcollection) ====================
+      match /menuItems/{menuItemId} {
+        // อ่านได้ทุกคน
+        allow read: if true;
+        
+        // สร้าง/แก้ไข/ลบได้เฉพาะ owner ร้าน
+        allow create, update, delete: if isRestaurantOwner(restaurantId);
+      }
+    }
+    
+    // ==================== ORDERS ====================
+    match /orders/{orderId} {
+      // อ่านได้เฉพาะ: ผู้สั่ง หรือ เจ้าของร้าน
+      allow read: if isSignedIn() && 
+                     (resource.data.userId == request.auth.uid ||
+                      isRestaurantOwner(resource.data.restaurantId));
+      
+      // สร้างได้เฉพาะผู้ที่ login
+      allow create: if isSignedIn() && 
+                       request.resource.data.userId == request.auth.uid;
+      
+      // แก้ไขได้เฉพาะ: ผู้สั่ง (ก่อนร้านรับ) หรือ เจ้าของร้าน (เปลี่ยนสถานะ)
+      allow update: if isSignedIn() && 
+                       (resource.data.userId == request.auth.uid ||
+                        isRestaurantOwner(resource.data.restaurantId));
+      
+      // ลบได้เฉพาะผู้สั่ง (เฉพาะสถานะ pending)
+      allow delete: if isSignedIn() && 
+                       resource.data.userId == request.auth.uid &&
+                       resource.data.status == 'pending';
+    }
+    
+    // ==================== REVIEWS ====================
+    match /reviews/{reviewId} {
+      // อ่านได้ทุกคน
+      allow read: if true;
+      
+      // สร้างได้เฉพาะผู้ที่ login และเป็นคนเขียนรีวิว
+      allow create: if isSignedIn() && 
+                       request.resource.data.userId == request.auth.uid;
+      
+      // แก้ไข/ลบได้เฉพาะคนเขียนรีวิว
+      allow update, delete: if isSignedIn() && 
+                               resource.data.userId == request.auth.uid;
+    }
+    
+    // ==================== FAVORITES ====================
+    match /favorites/{favoriteId} {
+      // อ่านได้เฉพาะ user ที่ login และเป็นเจ้าของรายการโปรด
+      allow read: if isSignedIn() && 
+                     resource.data.userId == request.auth.uid;
+      
+      // สร้างได้เฉพาะผู้ที่ login และเป็นเจ้าของรายการโปรด
+      allow create: if isSignedIn() && 
+                       request.resource.data.userId == request.auth.uid;
+      
+      // ลบได้เฉพาะเจ้าของรายการโปรด
+      allow delete: if isSignedIn() && 
+                       resource.data.userId == request.auth.uid;
+    }
+    
+    // ==================== NOTIFICATIONS ====================
+    match /notifications/{notificationId} {
+      // อ่านได้เฉพาะเจ้าของการแจ้งเตือน
+      allow read: if isSignedIn() && 
+                     resource.data.userId == request.auth.uid;
+      
+      // สร้างโดย Cloud Function หรือ Admin เท่านั้น
+      allow create: if false;
+      
+      // แก้ไขได้เฉพาะเจ้าของ (เช่น mark as read)
+      allow update: if isSignedIn() && 
+                       resource.data.userId == request.auth.uid;
+      
+      // ลบได้เฉพาะเจ้าของ
+      allow delete: if isSignedIn() && 
+                       resource.data.userId == request.auth.uid;
+    }
+  }
+}

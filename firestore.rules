@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ⚠️ TESTING ONLY - เปิดกว้างทั้งหมด
+    // ใช้สำหรับทดสอบระบบ ไม่ควรใช้ใน Production
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

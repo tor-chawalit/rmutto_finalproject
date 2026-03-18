@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 🚨 TEMPORARY RULES FOR DATA SEEDING 🚨
+    // Allow public write access for seeding
+    // MUST REDEPLOY ORIGINAL RULES AFTER SEEDING!
+    
+    // ==================== RESTAURANTS ====================
+    match /restaurants/{restaurantId} {
+      allow read, write: if true; // TEMPORARY - Allow all writes for seeding
+    }
+    
+    // ==================== MENU ITEMS ====================
+    match /menuItems/{menuItemId} {
+      allow read, write: if true; // TEMPORARY - Allow all writes for seeding
+    }
+    
+    // All other collections deny access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
