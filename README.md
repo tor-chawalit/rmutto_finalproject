@@ -1,16 +1,8 @@
 # final_project_69
+  โปรเจคจบปี 4 ราชมงคลตะวันออก จักรพงษภูวนารถ สาขาเทคโนโลยีสารสนเทศ
+    จัดทำโดย
+นายชวลิต  โฉมชัชวาล
+นายสนธยา ธิราพืชน์
 
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+ #ขอบเขตงาน
+ประกอบด้วยฟังก์ชันหลัก ได้แก่ ระบบสมาชิก สำหรับลงทะเบียนและเข้าสู่ระบบ ระบบสั่งอาหาร ที่ผู้ใช้สามารถเลือกร้านค้า เพิ่มรายการอาหารลงตะกร้า และยืนยันคำสั่งซื้อได้ผ่านแอปพลิเคชัน ระบบติดตามคิวและสถานะออเดอร์ แบบ Real-time เพื่อให้ผู้ใช้ทราบลำดับคิวและสถานะการเตรียมอาหาร ระบบจัดการร้านอาหาร ที่เจ้าของร้านสามารถเพิ่มหรือแก้ไขเมนู และจัดการคำสั่งซื้อได้ รวมถึง ระบบชำระเงินผ่าน QR Code PromptPay ระบบตรวจสอบสลิป และ ระบบรีวิวร้านอาหาร
